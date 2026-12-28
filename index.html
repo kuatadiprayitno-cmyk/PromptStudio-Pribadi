@@ -451,6 +451,20 @@
           <div id="sceneCardsGrid" class="grid md:grid-cols-2 gap-3"></div>
         </div>
 
+        <!-- Prompt Generator Gambar (Virtual Try-On / Keyframe) -->
+        <div class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold flex items-center gap-2 text-amber-300"><i data-lucide="image" class="w-4 h-4 text-amber-500"></i> Prompt Generator Gambar (Try-On / Keyframe)</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">Tempel bersama foto Model (Ref1) + Produk (Ref2) di Gemini Image / Google Flow untuk membuat 1 foto utama yang konsisten sebelum dijadikan video.</p>
+            </div>
+            <button type="button" id="copyImgPromptBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-500/50 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 text-xs font-semibold transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Prompt Gambar
+            </button>
+          </div>
+          <textarea id="imgPromptOutput" rows="5" class="input-surface w-full rounded-xl p-3.5 text-xs sm:text-sm leading-relaxed" placeholder="Prompt Try-On / Keyframe gambar akan muncul otomatis saat kamu menyusun Master Prompt..."></textarea>
+        </div>
+
         <!-- Paket Publikasi -->
         <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2744,6 +2758,7 @@
         lastVoScript: '',
         lastScenes: [],
         lastPubPack: '',
+        lastImgPrompt: '',
         audioHistory: []
       };
 
@@ -3401,6 +3416,22 @@
         });
 
         renderSceneCards(state.lastScenes);
+        const isFashion = /fashion|hijab|jaket|gamis|baju|dress|setelan|outer|jersey|sepatu|tas/i.test(pCat + ' ' + pName);
+        const ref3Line = state.tempRef3DataUrl
+          ? ` Gunakan latar dan suasana dari gambar referensi 3 (${state.tempRef3Label || 'Referensi 3'}).`
+          : ` Latar: ${style.env}`;
+        const wearInstruction = isFashion
+          ? `Kenakan ${pName} (${pDet}) persis dari gambar referensi 2 pada karakter di gambar referensi 1. Pastikan potongan, warna, kerah, saku, motif, dan kancing/resleting produk sama persis tanpa diubah.`
+          : `Tampilkan karakter dari gambar referensi 1 sedang memegang dan menunjukkan ${pName} (${pDet}) persis dari gambar referensi 2 secara natural. Pastikan bentuk kemasan, warna, dan label produk tetap akurat tanpa berubah.`;
+        state.lastImgPrompt = [
+          `Buat foto fotorealistik berkualitas tinggi (rasio ${ratio}, pencahayaan alami tajam, siap dijadikan keyframe video).`,
+          `${wearInstruction}`,
+          `Pertahankan identitas wajah, warna kulit, ekspresi ramah, dan postur karakter dari gambar referensi 1 secara konsisten. Pose menghadap kamera, komposisi bersih.${ref3Line}`,
+          `Gaya kamera: ${style.cam}`,
+          `Hindari: wajah berubah, jari tangan berlebih/cacat, produk distorsi, tulisan berantakan, watermark, efek plastik berlebihan.`
+        ].join('\n');
+        $('imgPromptOutput').value = state.lastImgPrompt;
+
         state.lastPubPack = buildPublicationPack(pName, pCat, pUsp, pCta, style.name);
         $('pubPackOutput').value = state.lastPubPack;
 
@@ -3750,9 +3781,11 @@
         if (item.styleId && getAllStyles().some(x => x.id === item.styleId)) state.selectedStyleId = item.styleId;
         if (item.hookId) $('optHook').value = item.hookId;
         $('masterPromptOutput').value = item.prompt || '';
+        $('imgPromptOutput').value = item.imgPrompt || '';
         $('pubPackOutput').value = item.pubPack || '';
         $('quickVoPreview').value = item.vo || '';
         state.lastVoScript = item.vo || '';
+        state.lastImgPrompt = item.imgPrompt || '';
         state.lastPubPack = item.pubPack || '';
         renderStyleQuickPicker();
         computeReadiness();
@@ -3831,7 +3864,7 @@
         $('optHook').addEventListener('change', checkAntiRepetition);
 
         $('resetDraftBtn').addEventListener('click', () => {
-          ['prodName', 'prodDetails', 'prodUsp', 'prodAudience', 'masterPromptOutput', 'quickVoPreview', 'pubPackOutput'].forEach(id => $(id).value = '');
+          ['prodName', 'prodDetails', 'prodUsp', 'prodAudience', 'masterPromptOutput', 'quickVoPreview', 'pubPackOutput', 'imgPromptOutput'].forEach(id => $(id).value = '');
           state.tempProdPhotoBase64 = null;
           state.tempProdPhotoMime = null;
           $('prodPreviewBox').innerHTML = '<i data-lucide="image" class="w-7 h-7 text-slate-600"></i>';
@@ -3889,20 +3922,22 @@
         $('generateLocalBtn').addEventListener('click', buildLocalPrompt);
         $('enhanceGeminiBtn').addEventListener('click', enhancePromptWithGemini);
         $('copyPromptBtn').addEventListener('click', () => copyText($('masterPromptOutput').value, 'Master Prompt disalin!'));
+        $('copyImgPromptBtn').addEventListener('click', () => copyText($('imgPromptOutput').value, 'Prompt Generator Gambar disalin!'));
         $('copyPubPackBtn').addEventListener('click', () => copyText($('pubPackOutput').value, 'Paket Publikasi disalin!'));
         $('downloadTxtBtn').addEventListener('click', () => {
           const prompt = $('masterPromptOutput').value.trim();
           if (!prompt) { toast('Susun Master Prompt dulu sebelum mengunduh.', 'error'); return; }
           const title = $('prodName').value.trim() || 'PromptStudio Proyek';
+          const imgP = $('imgPromptOutput').value.trim();
           const pub = $('pubPackOutput').value.trim();
           const vo = $('quickVoPreview').value.trim();
-          const body = [prompt, '', '--- PAKET PUBLIKASI ---', pub, '', '--- NASKAH VO ---', vo].join('\n');
+          const body = ['--- PROMPT GENERATOR GAMBAR (TRY-ON / KEYFRAME) ---', imgP, '', prompt, '', '--- PAKET PUBLIKASI ---', pub, '', '--- NASKAH VO ---', vo].join('\n');
           downloadTxtFile(title, body);
         });
         $('hmDownloadTxtBtn').addEventListener('click', () => {
           const found = state.history.find(h => h.id === state.activeHistoryId);
           if (!found) return;
-          const body = [found.prompt, '', '--- PAKET PUBLIKASI ---', found.pubPack || '', '', '--- NASKAH VO ---', found.vo || ''].join('\n');
+          const body = ['--- PROMPT GENERATOR GAMBAR (TRY-ON / KEYFRAME) ---', found.imgPrompt || '', '', found.prompt, '', '--- PAKET PUBLIKASI ---', found.pubPack || '', '', '--- NASKAH VO ---', found.vo || ''].join('\n');
           downloadTxtFile(found.title, body);
         });
         $('openWipeModalBtn').addEventListener('click', () => $('wipeModal').classList.remove('hidden'));
@@ -3917,7 +3952,7 @@
           state.history = [];
           state.audioHistory = [];
           $('apiKeyInput').value = '';
-          ['prodName', 'prodDetails', 'prodUsp', 'prodAudience', 'masterPromptOutput', 'quickVoPreview', 'pubPackOutput', 'voEditor'].forEach(id => { if ($(id)) $(id).value = ''; });
+          ['prodName', 'prodDetails', 'prodUsp', 'prodAudience', 'masterPromptOutput', 'quickVoPreview', 'pubPackOutput', 'imgPromptOutput', 'voEditor'].forEach(id => { if ($(id)) $(id).value = ''; });
           renderModels(); renderStyleCategories(); renderStyleCatalog(); renderStyleQuickPicker(); renderHistory(); renderAudioHistory(); updateVoMetrics(); computeReadiness(); updateStats();
           $('wipeModal').classList.add('hidden');
           toast('Semua data lokal telah dihapus bersih.', 'success');
@@ -3939,6 +3974,7 @@
             hookId: $('optHook').value,
             date: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }),
             prompt,
+            imgPrompt: $('imgPromptOutput').value.trim() || state.lastImgPrompt,
             pubPack: $('pubPackOutput').value.trim() || state.lastPubPack,
             vo: $('quickVoPreview').value.trim() || state.lastVoScript
           };
