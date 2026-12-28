@@ -702,7 +702,7 @@
           <div class="grid sm:grid-cols-2 gap-3">
             <div>
               <label for="textModelInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Model Teks / Vision</label>
-              <input id="textModelInput" type="text" value="gemini-2.5-flash" class="input-surface w-full rounded-xl px-3.5 py-2 text-xs font-mono" />
+              <input id="textModelInput" type="text" value="gemini-3.5-flash-lite" class="input-surface w-full rounded-xl px-3.5 py-2 text-xs font-mono" />
             </div>
             <div>
               <label for="ttsModelInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Model Audio TTS</label>
@@ -2847,7 +2847,7 @@
       // ---------- API HELPERS ----------
       const getApiStorageMode = () => safeGet(localStorage, KEYS.apiStorage, 'session');
       const getApiKey = () => (safeGet(sessionStorage, KEYS.apiKey, '') || safeGet(localStorage, KEYS.apiKey, '')).trim();
-      const getTextModel = () => ($('textModelInput').value || safeGet(localStorage, KEYS.textModel, 'gemini-2.5-flash')).trim();
+      const getTextModel = () => ($('textModelInput').value || safeGet(localStorage, KEYS.textModel, 'gemini-3.5-flash-lite')).trim();
       const getTtsModel = () => ($('ttsModelInput').value || safeGet(localStorage, KEYS.ttsModel, 'gemini-3.8-flash-tts')).trim();
 
       function refreshApiUi() {
@@ -4175,7 +4175,12 @@
         applyTheme(safeGet(localStorage, KEYS.theme, 'dark'));
         $('storageMode').value = getApiStorageMode();
         $('apiKeyInput').value = getApiKey();
-        $('textModelInput').value = safeGet(localStorage, KEYS.textModel, 'gemini-2.5-flash');
+        let savedTextModel = safeGet(localStorage, KEYS.textModel, 'gemini-3.5-flash-lite');
+        if (savedTextModel === 'gemini-2.5-flash') {
+          savedTextModel = 'gemini-3.5-flash-lite';
+          safeSet(localStorage, KEYS.textModel, savedTextModel);
+        }
+        $('textModelInput').value = savedTextModel;
         const savedTts = safeGet(localStorage, KEYS.ttsModel, 'gemini-3.8-flash-tts');
         $('ttsModelInput').value = savedTts;
         syncVoTtsModelUi(savedTts);
