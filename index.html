@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0d11" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PromptStudio" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f59e0b'/%3E%3Cpath d='M32 14l4.5 13.5L50 32l-13.5 4.5L32 50l-4.5-13.5L14 32l13.5-4.5z' fill='%230b0d11'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f59e0b'/%3E%3Cpath d='M32 14l4.5 13.5L50 32l-13.5 4.5L32 50l-4.5-13.5L14 32l13.5-4.5z' fill='%230b0d11'/%3E%3C/svg%3E" />
   <title>PromptStudio Pribadi — Studio Prompt Video AI & Voice-Over</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
@@ -40,6 +47,23 @@
     .input-surface { background: #0d1016; border: 1px solid #2e3444; color: #f8fafc; }
     html:not(.dark) .input-surface { background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; }
     .input-surface:focus { outline: none; border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22); }
+    html:not(.dark) header,
+    html:not(.dark) nav.fixed { background: rgba(255, 255, 255, 0.94) !important; border-color: #e2e8f0 !important; }
+    html:not(.dark) .bg-slate-900\/50,
+    html:not(.dark) .bg-slate-900\/60,
+    html:not(.dark) .bg-slate-900\/40,
+    html:not(.dark) .bg-slate-900\/70,
+    html:not(.dark) .bg-\[\#0d1016\] { background-color: #f1f5f9 !important; border-color: #cbd5e1 !important; }
+    html:not(.dark) .text-slate-300 { color: #334155 !important; }
+    html:not(.dark) .text-slate-400 { color: #475569 !important; }
+    html:not(.dark) .text-amber-300 { color: #b45309 !important; }
+    html:not(.dark) .text-amber-400 { color: #b45309 !important; }
+    html:not(.dark) .border-slate-800,
+    html:not(.dark) .border-slate-800\/80,
+    html:not(.dark) .border-slate-700,
+    html:not(.dark) .border-slate-700\/80 { border-color: #cbd5e1 !important; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn-spin { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 9999px; animation: spin .65s linear infinite; }
   </style>
 </head>
 <body class="bg-[#0b0d11] text-slate-100 min-h-screen flex flex-col transition-colors duration-200 dark:bg-[#0b0d11] dark:text-slate-100">
@@ -351,6 +375,18 @@
           <div id="smartRecoGrid" class="grid sm:grid-cols-3 gap-3"></div>
         </div>
 
+        <!-- Preset Platform Sekali Klik -->
+        <div class="space-y-2">
+          <div class="text-xs font-semibold text-slate-300">Preset Platform (otomatis atur CTA, durasi &amp; hashtag)</div>
+          <div id="platformPresetBar" class="flex flex-wrap gap-1.5">
+            <button type="button" data-plat="tiktok" class="plat-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-amber-500 bg-amber-500/20 text-amber-300 transition">TikTok Affiliate</button>
+            <button type="button" data-plat="shopee" class="plat-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 text-slate-300 hover:border-amber-500/50 transition">Shopee Video</button>
+            <button type="button" data-plat="reels" class="plat-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 text-slate-300 hover:border-amber-500/50 transition">Instagram Reels</button>
+            <button type="button" data-plat="shorts" class="plat-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 text-slate-300 hover:border-amber-500/50 transition">YouTube Shorts</button>
+            <button type="button" data-plat="fbpro" class="plat-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 text-slate-300 hover:border-amber-500/50 transition">Facebook Pro</button>
+          </div>
+        </div>
+
         <div class="grid sm:grid-cols-3 gap-4">
           <div>
             <label for="optDuration" class="block text-xs font-semibold text-slate-300 mb-1.5">Durasi Target</label>
@@ -375,10 +411,20 @@
           </div>
         </div>
 
+        <!-- Latar / Background AI Kustom -->
+        <div>
+          <label for="customBgInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Latar / Background AI Kustom <span class="text-slate-500 font-normal">(Opsional — biarkan kosong untuk ikut gaya visual)</span></label>
+          <input id="customBgInput" type="text" placeholder="Contoh: Depan toko kopi kayu bergaya Jepang saat sore hari, lampu hangat menyala, bokeh jalanan..." class="input-surface w-full rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+
         <div>
           <div class="flex items-center justify-between mb-2">
             <label class="text-xs font-semibold text-slate-300">Pilih Gaya Visual Aktif (<span id="quickStyleCount">139</span> gaya)</label>
             <button type="button" data-go="gaya" class="text-xs font-semibold text-amber-400 hover:underline">Kelola &amp; tambah kustom &rarr;</button>
+          </div>
+          <div class="relative mb-2.5">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="quickStyleSearch" type="text" placeholder="Cari cepat di 139 gaya (mis. jaket, hijab, ASMR, kafe)..." class="input-surface w-full rounded-xl pl-9 pr-3 py-2 text-xs" />
           </div>
           <div id="styleQuickPicker" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-80 overflow-y-auto pr-1"></div>
         </div>
@@ -391,10 +437,16 @@
             <h2 class="text-lg font-bold">4. Master Prompt &amp; Multi-Scene Studio</h2>
             <p class="text-xs sm:text-sm text-slate-400">Pilih mode Ringkas, Lengkap, atau Per Scene (potongan 5–8 detik siap tempel ke Veo/Kling/Sora).</p>
           </div>
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <button type="button" id="modeRingkasBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 transition">Ringkas</button>
-            <button type="button" id="modeLengkapBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-amber-500 bg-amber-500/20 text-amber-300 transition">Lengkap</button>
-            <button type="button" id="modeSceneBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 transition">Per Scene</button>
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden" title="Bahasa prompt visual (VO & Caption tetap Bahasa Indonesia)">
+              <button type="button" id="langIdBtn" class="px-2.5 py-1.5 text-[11px] font-bold bg-amber-500 text-slate-950 transition">ID</button>
+              <button type="button" id="langEnBtn" class="px-2.5 py-1.5 text-[11px] font-bold text-slate-300 hover:text-amber-300 transition">EN</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="modeRingkasBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 transition">Ringkas</button>
+              <button type="button" id="modeLengkapBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-amber-500 bg-amber-500/20 text-amber-300 transition">Lengkap</button>
+              <button type="button" id="modeSceneBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 transition">Per Scene</button>
+            </div>
           </div>
         </div>
 
@@ -715,8 +767,14 @@
 
           <div class="grid sm:grid-cols-2 gap-3">
             <div>
-              <label for="textModelInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Model Teks / Vision</label>
-              <input id="textModelInput" type="text" value="gemini-3.5-flash-lite" class="input-surface w-full rounded-xl px-3.5 py-2 text-xs font-mono" />
+              <label for="textModelSelect" class="block text-xs font-semibold text-slate-300 mb-1.5">Model Teks / Vision</label>
+              <select id="textModelSelect" class="input-surface w-full rounded-xl px-3 py-2 text-xs font-mono mb-1.5">
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Disarankan)</option>
+                <option value="gemini-3.8-flash">gemini-3.8-flash (Seimbang)</option>
+                <option value="gemini-helium">gemini-helium (Cepat &amp; Kuat)</option>
+                <option value="__custom__">Kustom (ketik di bawah)</option>
+              </select>
+              <input id="textModelInput" type="text" value="gemini-3.5-flash-lite" class="input-surface w-full rounded-xl px-3 py-1.5 text-[11px] font-mono" />
             </div>
             <div>
               <label for="ttsModelInput" class="block text-xs font-semibold text-slate-300 mb-1.5">Model Audio TTS</label>
@@ -770,20 +828,23 @@
 
   <!-- Mobile Bottom Navigation -->
   <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-800 bg-[#0b0d11]/95 backdrop-blur-md">
-    <div class="grid grid-cols-5 h-16">
-      <button type="button" data-nav="beranda" class="mnav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium text-slate-400">
+    <div class="grid grid-cols-6 h-16">
+      <button type="button" data-nav="beranda" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-slate-400">
         <i data-lucide="home" class="w-4 h-4"></i>Beranda
       </button>
-      <button type="button" data-nav="gaya" class="mnav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium text-slate-400">
-        <i data-lucide="layout-grid" class="w-4 h-4"></i>Gaya
-      </button>
-      <button type="button" data-nav="cepat" class="mnav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium text-slate-400">
+      <button type="button" data-nav="cepat" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-slate-400">
         <i data-lucide="zap" class="w-4 h-4"></i>Cepat
       </button>
-      <button type="button" data-nav="voice" class="mnav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium text-slate-400">
+      <button type="button" data-nav="gaya" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-slate-400">
+        <i data-lucide="layout-grid" class="w-4 h-4"></i>Gaya
+      </button>
+      <button type="button" data-nav="voice" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-slate-400">
         <i data-lucide="mic" class="w-4 h-4"></i>Voice
       </button>
-      <button type="button" data-nav="api" class="mnav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium text-slate-400">
+      <button type="button" data-nav="riwayat" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-slate-400">
+        <i data-lucide="folder-archive" class="w-4 h-4"></i>Riwayat
+      </button>
+      <button type="button" data-nav="api" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-slate-400">
         <i data-lucide="settings" class="w-4 h-4"></i>API
       </button>
     </div>
@@ -901,7 +962,7 @@
   </div>
 
   <!-- Toast Container -->
-  <div id="toastBox" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
+  <div id="toastBox" class="fixed bottom-20 lg:bottom-6 right-4 z-50 space-y-2 w-[calc(100vw-2rem)] max-w-sm pointer-events-none"></div>
 
   <script>
     (function () {
@@ -2733,11 +2794,121 @@
         { id: 'pov', label: 'POV Situasi Nyata', tpl: (p) => `POV: Kamu akhirnya nemu ${p} yang benar-benar cocok buat dipakai tiap hari.` }
       ];
 
+      // ---------- PLATFORM PRESETS ----------
+      const PLATFORM_PRESETS = {
+        tiktok: { label: 'TikTok Affiliate', cta: 'Cek keranjang kuning sebelum promo habis ya!', dur: '30', ratio: '9:16', tags: ['#tiktokshop', '#affiliateindonesia', '#keranjangkuning', '#fyp'] },
+        shopee: { label: 'Shopee Video', cta: 'Langsung cek keranjang oranye sekarang mumpung ada voucher!', dur: '30', ratio: '9:16', tags: ['#shopeevideo', '#shopeehaul', '#racunshopee', '#keranjangoranye'] },
+        reels:  { label: 'Instagram Reels', cta: 'Cek link di bio atau komen "MAU" nanti aku kirim infonya!', dur: '30', ratio: '9:16', tags: ['#reelsindonesia', '#rekomendasiproduk', '#ugcindonesia', '#ootdindonesia'] },
+        shorts: { label: 'YouTube Shorts', cta: 'Cek link produknya di deskripsi atau kolom komentar tersemat!', dur: '45', ratio: '9:16', tags: ['#shorts', '#youtubeshort', '#reviewjujur', '#rekomendasi'] },
+        fbpro:  { label: 'Facebook Pro', cta: 'Menurut kamu gimana? Tulis di komentar dan bagikan ke teman ya!', dur: '45', ratio: '9:16', tags: ['#fbpro', '#reelsfb', '#tipshemat', '#reviewproduk'] }
+      };
+
+      // ---------- INDEXEDDB PHOTO STORAGE ----------
+      const IDB_NAME = 'psp_media_db_v1';
+      const IDB_STORE = 'model_photos';
+      function openMediaDb() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) { reject(new Error('IndexedDB tidak tersedia')); return; }
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+      async function idbPutPhoto(id, dataUrl) {
+        try {
+          const db = await openMediaDb();
+          await new Promise((res, rej) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(dataUrl, id);
+            tx.oncomplete = res;
+            tx.onerror = rej;
+          });
+          return true;
+        } catch { return false; }
+      }
+      async function idbGetPhoto(id) {
+        try {
+          const db = await openMediaDb();
+          return await new Promise((res) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).get(id);
+            req.onsuccess = () => res(req.result || null);
+            req.onerror = () => res(null);
+          });
+        } catch { return null; }
+      }
+      async function idbDelPhoto(id) {
+        try {
+          const db = await openMediaDb();
+          await new Promise((res) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).delete(id);
+            tx.oncomplete = res;
+            tx.onerror = res;
+          });
+        } catch {}
+      }
+      async function idbClearPhotos() {
+        try {
+          const db = await openMediaDb();
+          await new Promise((res) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).clear();
+            tx.oncomplete = res;
+            tx.onerror = res;
+          });
+        } catch {}
+      }
+      async function hydrateModelPhotosFromIdb() {
+        let changed = false;
+        for (const m of state.models) {
+          if (m.photoInIdb && !m.photo) {
+            const data = await idbGetPhoto(m.id);
+            if (data) { m.photo = data; changed = true; }
+          }
+        }
+        if (changed) renderModels();
+      }
+      function persistModelsMeta() {
+        // Strip photo blob when stored inside IndexedDB so localStorage stays tiny
+        const meta = state.models.map(m => m.photoInIdb ? { ...m, photo: null } : m);
+        safeSet(localStorage, KEYS.models, JSON.stringify(meta));
+      }
+
+      // ---------- INLINE PWA MANIFEST ----------
+      function injectPwaManifest() {
+        try {
+          const manifest = {
+            name: 'PromptStudio Pribadi',
+            short_name: 'PromptStudio',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#0b0d11',
+            theme_color: '#f59e0b',
+            icons: [{
+              src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23f59e0b'/%3E%3Cpath d='M96 42l13.5 40.5L150 96l-40.5 13.5L96 150l-13.5-40.5L42 96l40.5-13.5z' fill='%230b0d11'/%3E%3C/svg%3E",
+              sizes: '192x192',
+              type: 'image/svg+xml'
+            }]
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const link = document.createElement('link');
+          link.rel = 'manifest';
+          link.href = URL.createObjectURL(blob);
+          document.head.appendChild(link);
+        } catch {}
+      }
+
       // ---------- STATE ----------
       const state = {
         view: 'beranda',
         step: 1,
         promptMode: 'lengkap', // 'ringkas' | 'lengkap' | 'scene'
+        promptLang: 'id', // 'id' | 'en'
+        platform: 'tiktok',
         selectedModelId: null,
         selectedStyleId: BASE_STYLES[0].id,
         styleFilterCat: 'Semua',
@@ -2816,10 +2987,37 @@
           : type === 'success'
             ? 'bg-emerald-950/95 border-emerald-500/60 text-emerald-100'
             : 'bg-slate-900/95 border-amber-500/60 text-slate-100';
-        el.className = `toast-anim pointer-events-auto px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-medium shadow-xl ${colors}`;
-        el.textContent = msg;
+        el.className = `toast-anim pointer-events-auto px-3.5 py-2.5 rounded-xl border text-xs font-medium shadow-xl flex items-start justify-between gap-2.5 ${colors}`;
+        const span = document.createElement('span');
+        span.className = 'leading-snug flex-1 break-words';
+        span.textContent = msg;
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'text-current opacity-70 hover:opacity-100 font-bold leading-none shrink-0';
+        closeBtn.textContent = '×';
+        closeBtn.setAttribute('aria-label', 'Tutup notifikasi');
+        const removeEl = () => { el.style.opacity = '0'; el.style.transition = 'opacity .2s'; setTimeout(() => el.remove(), 210); };
+        closeBtn.addEventListener('click', removeEl);
+        el.appendChild(span);
+        el.appendChild(closeBtn);
         box.appendChild(el);
-        setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; setTimeout(() => el.remove(), 260); }, 3200);
+        setTimeout(removeEl, type === 'error' ? 5000 : 3200);
+      }
+
+      function setBtnLoading(btnId, loading, label) {
+        const btn = $(btnId);
+        if (!btn) return;
+        if (loading) {
+          btn.dataset.origHtml = btn.innerHTML;
+          btn.disabled = true;
+          btn.classList.add('opacity-70', 'cursor-wait');
+          btn.innerHTML = `<span class="btn-spin"></span> <span>${label}</span>`;
+        } else {
+          btn.disabled = false;
+          btn.classList.remove('opacity-70', 'cursor-wait');
+          if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+          if (window.lucide) lucide.createIcons();
+        }
       }
 
       function copyText(text, successMsg = 'Teks disalin ke clipboard!') {
@@ -2888,6 +3086,8 @@
           optDuration: $('optDuration').value,
           optRatio: $('optRatio').value,
           optHook: $('optHook').value,
+          customBgInput: $('customBgInput').value,
+          promptLang: state.promptLang,
           sceneCount: $('sceneCountSelect').value,
           selectedModelId: state.selectedModelId,
           selectedStyleId: state.selectedStyleId,
@@ -2906,10 +3106,11 @@
       function restoreDraft() {
         const d = safeJson(safeGet(localStorage, KEYS.draft), null);
         if (!d) return;
-        ['prodName', 'prodCategory', 'prodDetails', 'prodUsp', 'prodCta', 'prodAudience', 'optDuration', 'optRatio', 'optHook', 'voEditor', 'ttsStylePrompt'].forEach(k => {
+        ['prodName', 'prodCategory', 'prodDetails', 'prodUsp', 'prodCta', 'prodAudience', 'optDuration', 'optRatio', 'optHook', 'customBgInput', 'voEditor', 'ttsStylePrompt'].forEach(k => {
           if (typeof d[k] === 'string' && $(k)) $(k).value = d[k];
         });
         if (d.sceneCount && $('sceneCountSelect')) $('sceneCountSelect').value = d.sceneCount;
+        if (d.promptLang === 'en' || d.promptLang === 'id') state.promptLang = d.promptLang;
         if (d.selectedModelId && state.models.some(m => m.id === d.selectedModelId)) state.selectedModelId = d.selectedModelId;
         if (d.selectedStyleId && getAllStyles().some(st => st.id === d.selectedStyleId)) state.selectedStyleId = d.selectedStyleId;
       }
@@ -3079,15 +3280,18 @@
             if (e.target.closest('[data-del-model]')) return;
             state.selectedModelId = m.id;
             renderModels();
+        hydrateModelPhotosFromIdb();
+        injectPwaManifest();
             toast(`Model "${m.name}" dikunci.`, 'success');
           });
           const delBtn = card.querySelector('[data-del-model]');
           if (delBtn) {
             delBtn.addEventListener('click', (e) => {
               e.stopPropagation();
+              idbDelPhoto(m.id);
               state.models = state.models.filter(x => x.id !== m.id);
               if (state.selectedModelId === m.id) state.selectedModelId = state.models[0]?.id || null;
-              safeSet(localStorage, KEYS.models, JSON.stringify(state.models));
+              persistModelsMeta();
               renderModels();
               updateStats();
               toast('Model dihapus.');
@@ -3195,8 +3399,14 @@
 
       function renderStyleQuickPicker() {
         const box = $('styleQuickPicker');
+        const q = ($('quickStyleSearch')?.value || '').trim().toLowerCase();
         box.innerHTML = '';
-        getAllStyles().forEach(s => {
+        const list = getAllStyles().filter(s => !q || s.name.toLowerCase().includes(q) || s.category.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q));
+        if (!list.length) {
+          box.innerHTML = `<div class="col-span-full text-center text-xs text-slate-400 py-4">Tidak ada gaya yang cocok dengan "${escapeHtml(q)}".</div>`;
+          return;
+        }
+        list.forEach(s => {
           const active = s.id === state.selectedStyleId;
           const b = document.createElement('button');
           b.type = 'button';
@@ -3334,15 +3544,13 @@
 
       function buildPublicationPack(pName, pCat, pUsp, pCta, styleName) {
         const cleanTag = (str) => '#' + String(str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const plat = PLATFORM_PRESETS[state.platform] || PLATFORM_PRESETS.tiktok;
         const tags = [
           cleanTag(pCat.split('/')[0]),
           cleanTag(pName.split(' ')[0]),
-          '#reviewjujur',
-          '#rekomendasiproduk',
-          '#ugcindonesia',
-          '#fyp',
+          ...plat.tags,
           cleanTag(styleName.split(' ')[0])
-        ].filter((t, i, arr) => t.length > 2 && arr.indexOf(t) === i).slice(0, 7).join(' ');
+        ].filter((t, i, arr) => t.length > 2 && arr.indexOf(t) === i).slice(0, 8).join(' ');
 
         return [
           `OPSI JUDUL VIRAL:`,
@@ -3382,12 +3590,22 @@
         state.lastVoScript = voText;
         $('quickVoPreview').value = voText;
 
+        const isEn = state.promptLang === 'en';
+        const customBg = $('customBgInput').value.trim();
+        const envText = customBg || style.env;
         const baseNeg = `blurry, low quality, distorted hands, extra fingers, morphed face, inconsistent lighting, watermark, unreadable messy text`;
         const refNote = state.tempRef3DataUrl
-          ? `[3-Ref: Ref1=Model (${model.name}), Ref2=Produk (${pName}), Ref3=Latar/Outfit (${state.tempRef3Label || 'Referensi 3'})]`
-          : `[2-Ref: Ref1=Model (${model.name}), Ref2=Produk (${pName})]`;
+          ? `[3-Ref: Ref1=Model (${model.name}), Ref2=Product (${pName}), Ref3=Background/Outfit (${state.tempRef3Label || 'Ref 3'})]`
+          : `[2-Ref: Ref1=Model (${model.name}), Ref2=Product (${pName})]`;
         const sceneCount = Math.max(3, Math.min(6, Number($('sceneCountSelect').value) || 4));
-        const beatTemplates = [
+        const beatTemplates = isEn ? [
+          { name: 'Opening Hook', desc: `Subject (${model.desc}) faces the camera with an enthusiastic expression while showcasing ${pName} (${pDet}).` },
+          { name: 'Relate & Problem', desc: `Subject speaks naturally with relaxed hand gestures highlighting everyday pain points for ${pAud}.` },
+          { name: 'Demo & Close-Up Proof', desc: `Sharp close-up of ${pName} (${pDet}) in use, emphasizing key benefits: ${pUsp}.` },
+          { name: 'Texture & Honest Reaction', desc: `Subject highlights fine texture/material details while smiling genuinely satisfied with the result.` },
+          { name: 'B-Roll / Angle Variation', desc: `Aesthetic 45° or overhead B-roll shot of ${pName} in matching environment to keep pacing dynamic.` },
+          { name: 'Hero Shot & CTA', desc: `Subject holds ${pName} facing camera with a clean, loop-ready frame and space for CTA text.` }
+        ] : [
           { name: 'Hook Pembuka', desc: `${model.desc} Ekspresi antusias menghadap kamera sambil mengangkat ${pName} (${pDet}).` },
           { name: 'Relate & Masalah', desc: `${model.desc} Bicara natural dengan gestur santai menggambarkan masalah harian ${pAud}.` },
           { name: 'Demo & Bukti Utama', desc: `Close-up tajam pada ${pName} (${pDet}) saat diperagakan untuk menonjolkan keunggulan: ${pUsp}.` },
@@ -3408,28 +3626,45 @@
           const stSec = Math.round(i * sliceLen);
           const enSec = i === chosenBeats.length - 1 ? dur : Math.round((i + 1) * sliceLen);
           const segDur = Math.max(2, enSec - stSec);
+          const bgPart = isEn ? `Environment: ${envText}. Camera: ${style.cam}.` : `${envText} ${style.cam}`;
           return {
             title: `Scene ${i + 1} — ${b.name}`,
             time: `00:${pad(stSec)}–00:${pad(enSec)}`,
-            prompt: `[${ratio} | ${segDur}s] ${refNote} ${b.desc} ${style.env} ${style.cam} Negative: ${baseNeg}.`
+            prompt: `[${ratio} | ${segDur}s] ${refNote} ${b.desc} ${bgPart} Negative: ${baseNeg}.`
           };
         });
 
         renderSceneCards(state.lastScenes);
-        const isFashion = /fashion|hijab|jaket|gamis|baju|dress|setelan|outer|jersey|sepatu|tas/i.test(pCat + ' ' + pName);
-        const ref3Line = state.tempRef3DataUrl
-          ? ` Gunakan latar dan suasana dari gambar referensi 3 (${state.tempRef3Label || 'Referensi 3'}).`
-          : ` Latar: ${style.env}`;
-        const wearInstruction = isFashion
-          ? `Kenakan ${pName} (${pDet}) persis dari gambar referensi 2 pada karakter di gambar referensi 1. Pastikan potongan, warna, kerah, saku, motif, dan kancing/resleting produk sama persis tanpa diubah.`
-          : `Tampilkan karakter dari gambar referensi 1 sedang memegang dan menunjukkan ${pName} (${pDet}) persis dari gambar referensi 2 secara natural. Pastikan bentuk kemasan, warna, dan label produk tetap akurat tanpa berubah.`;
-        state.lastImgPrompt = [
-          `Buat foto fotorealistik berkualitas tinggi (rasio ${ratio}, pencahayaan alami tajam, siap dijadikan keyframe video).`,
-          `${wearInstruction}`,
-          `Pertahankan identitas wajah, warna kulit, ekspresi ramah, dan postur karakter dari gambar referensi 1 secara konsisten. Pose menghadap kamera, komposisi bersih.${ref3Line}`,
-          `Gaya kamera: ${style.cam}`,
-          `Hindari: wajah berubah, jari tangan berlebih/cacat, produk distorsi, tulisan berantakan, watermark, efek plastik berlebihan.`
-        ].join('\n');
+        const isFashion = /fashion|hijab|jaket|gamis|baju|dress|setelan|outer|jersey|sepatu|tas|jacket/i.test(pCat + ' ' + pName);
+        if (isEn) {
+          const ref3Line = state.tempRef3DataUrl
+            ? ` Use the exact background and mood from reference image 3 (${state.tempRef3Label || 'Ref 3'}).`
+            : ` Setting/Background: ${envText}.`;
+          const wearInstruction = isFashion
+            ? `Dress the character from reference image 1 in the exact ${pName} (${pDet}) from reference image 2. Keep the cut, color, collar, pockets, pattern, and zipper/buttons completely faithful without alteration.`
+            : `Show the character from reference image 1 naturally holding and presenting the exact ${pName} (${pDet}) from reference image 2. Keep product shape, color, and label accurate.`;
+          state.lastImgPrompt = [
+            `Create a photorealistic, high-detail keyframe photograph (aspect ratio ${ratio}, sharp natural lighting, ready for image-to-video).`,
+            `${wearInstruction}`,
+            `Maintain consistent facial identity, skin tone, natural expression, and body proportions from reference image 1. Clean composition facing the camera.${ref3Line}`,
+            `Camera & Lighting: ${style.cam}`,
+            `Avoid: ${baseNeg}, plastic skin.`
+          ].join('\n');
+        } else {
+          const ref3Line = state.tempRef3DataUrl
+            ? ` Gunakan latar dan suasana dari gambar referensi 3 (${state.tempRef3Label || 'Referensi 3'}).`
+            : ` Latar: ${envText}`;
+          const wearInstruction = isFashion
+            ? `Kenakan ${pName} (${pDet}) persis dari gambar referensi 2 pada karakter di gambar referensi 1. Pastikan potongan, warna, kerah, saku, motif, dan kancing/resleting produk sama persis tanpa diubah.`
+            : `Tampilkan karakter dari gambar referensi 1 sedang memegang dan menunjukkan ${pName} (${pDet}) persis dari gambar referensi 2 secara natural. Pastikan bentuk kemasan, warna, dan label produk tetap akurat tanpa berubah.`;
+          state.lastImgPrompt = [
+            `Buat foto fotorealistik berkualitas tinggi (rasio ${ratio}, pencahayaan alami tajam, siap dijadikan keyframe video).`,
+            `${wearInstruction}`,
+            `Pertahankan identitas wajah, warna kulit, ekspresi ramah, dan postur karakter dari gambar referensi 1 secara konsisten. Pose menghadap kamera, komposisi bersih.${ref3Line}`,
+            `Gaya kamera: ${style.cam}`,
+            `Hindari: wajah berubah, jari tangan berlebih/cacat, produk distorsi, tulisan berantakan, watermark, efek plastik berlebihan.`
+          ].join('\n');
+        }
         $('imgPromptOutput').value = state.lastImgPrompt;
 
         state.lastPubPack = buildPublicationPack(pName, pCat, pUsp, pCta, style.name);
@@ -3445,7 +3680,7 @@
             `- 00:00–00:${pad(t1)}: Hook kuat menghadap kamera, pegang ${pName} dengan ekspresi antusias.`,
             `- 00:${pad(t1)}–00:${pad(t3)}: Demo pemakaian natural + close-up keunggulan (${pUsp}).`,
             `- 00:${pad(t3)}–00:${pad(dur)}: Hero shot produk + senyum mengarah ke CTA.`,
-            `ENVIRONMENT: ${style.env}`,
+            `ENVIRONMENT: ${envText}`,
             `CAMERA: ${style.cam}`,
             `NEGATIVE PROMPT: ${baseNeg}.`,
             `VOICE OVER (Bahasa Indonesia): "${voText}"`
@@ -3474,7 +3709,7 @@
             ...state.lastScenes.map(s => `- ${s.time} (${s.title}): ${s.prompt}`),
             ``,
             `[4. ENVIRONMENT]`,
-            `${style.env}`,
+            `${envText}`,
             ``,
             `[5. CAMERA & LIGHTING]`,
             `${style.cam}`,
@@ -3492,6 +3727,23 @@
         computeReadiness();
         syncPromptModeVisibility();
         toast('Master Prompt, Scene Cards & Paket Publikasi siap!', 'success');
+      }
+
+      function syncLangUi() {
+        const isEn = state.promptLang === 'en';
+        $('langIdBtn').className = !isEn
+          ? 'px-2.5 py-1.5 text-[11px] font-bold bg-amber-500 text-slate-950 transition'
+          : 'px-2.5 py-1.5 text-[11px] font-bold text-slate-300 hover:text-amber-300 transition';
+        $('langEnBtn').className = isEn
+          ? 'px-2.5 py-1.5 text-[11px] font-bold bg-amber-500 text-slate-950 transition'
+          : 'px-2.5 py-1.5 text-[11px] font-bold text-slate-300 hover:text-amber-300 transition';
+      }
+
+      function syncTextModelSelect(val) {
+        const sel = $('textModelSelect');
+        if (!sel) return;
+        const known = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-helium'];
+        sel.value = known.includes(val) ? val : '__custom__';
       }
 
       function syncPromptModeVisibility() {
@@ -3529,6 +3781,7 @@
         const statusEl = $('visionStatus');
         statusEl.textContent = 'Menganalisis foto produk via Gemini Vision...';
         statusEl.className = 'text-xs text-amber-400';
+        setBtnLoading('analyzePhotoBtn', true, 'Menganalisis...');
         try {
           const data = await callGemini(getTextModel(), {
             contents: [{
@@ -3556,33 +3809,45 @@
           statusEl.textContent = err.message;
           statusEl.className = 'text-xs text-rose-400';
           toast(err.message, 'error');
+        } finally {
+          setBtnLoading('analyzePhotoBtn', false);
         }
       }
 
       async function enhancePromptWithGemini() {
-        const current = $('masterPromptOutput').value.trim();
-        if (!current) buildLocalPrompt();
+        if (!$('masterPromptOutput').value.trim()) buildLocalPrompt();
         const basePrompt = $('masterPromptOutput').value.trim();
-        toast('Menyempurnakan prompt dengan Gemini...', 'info');
+        const baseImg = $('imgPromptOutput').value.trim();
+        const basePub = $('pubPackOutput').value.trim();
+        const langNote = state.promptLang === 'en' ? 'Tulis master_prompt dan image_prompt dalam Bahasa Inggris yang presisi; voice_over dan pub_pack tetap Bahasa Indonesia.' : 'Tulis semua dalam Bahasa Indonesia yang natural dan sinematik.';
+        toast('Menyempurnakan Prompt Video, Gambar & Publikasi...', 'info');
+        setBtnLoading('enhanceGeminiBtn', true, 'Menyempurnakan...');
         try {
           const data = await callGemini(getTextModel(), {
             contents: [{
               parts: [{
-                text: `Kamu adalah sutradara video AI UGC/affiliate profesional berbahasa Indonesia. Sempurnakan Master Prompt berikut agar visual lebih sinematik, gerakan kamera lebih realistis, dan dialog Voice Over sangat natural seperti orang Indonesia ngobrol santai ke teman. Pertahankan urutan bagian [1] sampai [7].\n\n${basePrompt}`
+                text: `Kamu adalah sutradara video AI & copywriter UGC profesional. Sempurnakan ketiga bagian berikut. ${langNote} Kembalikan HANYA format JSON tanpa markdown dengan kunci: {"master_prompt": "...", "image_prompt": "...", "pub_pack": "...", "voice_over": "..."}.\n\nMASTER PROMPT:\n${basePrompt}\n\nPROMPT GAMBAR:\n${baseImg}\n\nPAKET PUBLIKASI:\n${basePub}`
               }]
             }]
           });
-          const improved = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-          if (!improved) throw new Error('Respons Gemini kosong.');
-          $('masterPromptOutput').value = improved;
-          const voMatch = improved.match(/\[7\.\s*VOICE OVER[^\]]*\]\s*\n?"?([\s\S]+?)"?$/i);
-          if (voMatch && voMatch[1]) {
-            state.lastVoScript = voMatch[1].trim().replace(/^"|"$/g, '');
-            $('quickVoPreview').value = state.lastVoScript;
+          const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+          const parsed = safeJson(raw.replace(/```json|```/g, '').trim(), null);
+          if (parsed && parsed.master_prompt) {
+            $('masterPromptOutput').value = parsed.master_prompt;
+            if (parsed.image_prompt) { $('imgPromptOutput').value = parsed.image_prompt; state.lastImgPrompt = parsed.image_prompt; }
+            if (parsed.pub_pack) { $('pubPackOutput').value = parsed.pub_pack; state.lastPubPack = parsed.pub_pack; }
+            if (parsed.voice_over) { $('quickVoPreview').value = parsed.voice_over; state.lastVoScript = parsed.voice_over; }
+            toast('Video Prompt, Prompt Gambar & Paket Publikasi disempurnakan!', 'success');
+          } else if (raw) {
+            $('masterPromptOutput').value = raw;
+            toast('Master Prompt disempurnakan via Gemini!', 'success');
+          } else {
+            throw new Error('Respons Gemini kosong.');
           }
-          toast('Prompt berhasil disempurnakan via Gemini!', 'success');
         } catch (err) {
           toast(err.message, 'error');
+        } finally {
+          setBtnLoading('enhanceGeminiBtn', false);
         }
       }
 
@@ -3624,6 +3889,7 @@
           : `Membuat audio WAV dengan suara ${voice}${labelSuffix}...`;
         status.className = 'text-xs text-amber-400';
         $('audioResultBox').classList.add('hidden');
+        setBtnLoading('generateTtsBtn', true, 'Membuat...');
         try {
           const speechConfig = isDual
             ? {
@@ -3680,6 +3946,8 @@
           status.textContent = err.message;
           status.className = 'text-xs text-rose-400';
           toast(err.message, 'error');
+        } finally {
+          setBtnLoading('generateTtsBtn', false);
         }
       }
 
@@ -3860,6 +4128,23 @@
           }
         });
 
+        document.querySelectorAll('.plat-btn').forEach(b => b.addEventListener('click', () => {
+          const key = b.dataset.plat;
+          const plat = PLATFORM_PRESETS[key];
+          if (!plat) return;
+          state.platform = key;
+          document.querySelectorAll('.plat-btn').forEach(x => {
+            const act = x.dataset.plat === key;
+            x.className = act
+              ? 'plat-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-amber-500 bg-amber-500/20 text-amber-300 transition'
+              : 'plat-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 text-slate-300 hover:border-amber-500/50 transition';
+          });
+          $('prodCta').value = plat.cta;
+          $('optDuration').value = plat.dur;
+          $('optRatio').value = plat.ratio;
+          saveDraft();
+          toast(`Preset ${plat.label} diterapkan (CTA, durasi & hashtag).`, 'success');
+        }));
         $('refreshRecoBtn').addEventListener('click', () => { renderSmartRecommendations(); checkAntiRepetition(); toast('Rekomendasi diperbarui!'); });
         $('optHook').addEventListener('change', checkAntiRepetition);
 
@@ -3885,15 +4170,18 @@
           } catch (err) { toast(err.message, 'error'); }
         });
 
-        $('saveModelBtn').addEventListener('click', () => {
+        $('saveModelBtn').addEventListener('click', async () => {
           const name = $('modelName').value.trim();
           const desc = $('modelDesc').value.trim();
           if (!name || !desc) { toast('Isi nama preset dan deskripsi visual model dulu.', 'error'); return; }
-          const newModel = { id: 'm_' + Date.now(), name, tone: $('modelTone').value.trim() || 'Ramah dan natural', desc, photo: state.tempModelPhoto };
+          const mId = 'm_' + Date.now();
+          let savedInIdb = false;
+          if (state.tempModelPhoto) savedInIdb = await idbPutPhoto(mId, state.tempModelPhoto);
+          const newModel = { id: mId, name, tone: $('modelTone').value.trim() || 'Ramah dan natural', desc, photo: state.tempModelPhoto, photoInIdb: savedInIdb };
           state.models.unshift(newModel);
           state.selectedModelId = newModel.id;
           state.tempModelPhoto = null;
-          safeSet(localStorage, KEYS.models, JSON.stringify(state.models));
+          persistModelsMeta();
           ['modelName', 'modelTone', 'modelDesc'].forEach(id => $(id).value = '');
           $('modelPhotoStatus').textContent = 'Belum ada foto dipilih';
           renderModels(); updateStats();
@@ -3916,6 +4204,16 @@
         $('analyzePhotoBtn').addEventListener('click', analyzeProductPhoto);
 
         // Prompt modes
+        $('langIdBtn').addEventListener('click', () => { state.promptLang = 'id'; syncLangUi(); buildLocalPrompt(); saveDraft(); });
+        $('langEnBtn').addEventListener('click', () => { state.promptLang = 'en'; syncLangUi(); buildLocalPrompt(); saveDraft(); });
+        $('textModelSelect').addEventListener('change', (e) => {
+          const val = e.target.value;
+          if (val === '__custom__') { $('textModelInput').focus(); return; }
+          $('textModelInput').value = val;
+          safeSet(localStorage, KEYS.textModel, val);
+          toast(`Model Teks/Vision diubah ke ${val}.`, 'success');
+        });
+        $('textModelInput').addEventListener('input', (e) => syncTextModelSelect(e.target.value.trim()));
         $('modeRingkasBtn').addEventListener('click', () => { state.promptMode = 'ringkas'; buildLocalPrompt(); });
         $('modeLengkapBtn').addEventListener('click', () => { state.promptMode = 'lengkap'; buildLocalPrompt(); });
         $('modeSceneBtn').addEventListener('click', () => { state.promptMode = 'scene'; buildLocalPrompt(); });
@@ -3951,6 +4249,7 @@
           state.favStyles = [];
           state.history = [];
           state.audioHistory = [];
+          idbClearPhotos();
           $('apiKeyInput').value = '';
           ['prodName', 'prodDetails', 'prodUsp', 'prodAudience', 'masterPromptOutput', 'quickVoPreview', 'pubPackOutput', 'imgPromptOutput', 'voEditor'].forEach(id => { if ($(id)) $(id).value = ''; });
           renderModels(); renderStyleCategories(); renderStyleCatalog(); renderStyleQuickPicker(); renderHistory(); renderAudioHistory(); updateVoMetrics(); computeReadiness(); updateStats();
@@ -3993,6 +4292,7 @@
 
         // Style catalog
         $('styleSearch').addEventListener('input', (e) => { state.styleSearch = e.target.value; renderStyleCatalog(); });
+        $('quickStyleSearch').addEventListener('input', renderStyleQuickPicker);
         $('openCustomStyleModal').addEventListener('click', () => $('customStyleModal').classList.remove('hidden'));
         ['closeCustomStyleModal', 'cancelCustomStyleBtn'].forEach(id => $(id).addEventListener('click', () => $('customStyleModal').classList.add('hidden')));
         $('saveCustomStyleBtn').addEventListener('click', () => {
@@ -4105,7 +4405,7 @@
           $('clearRef3Btn').classList.add('hidden');
           if (window.lucide) lucide.createIcons();
         });
-        ['prodName', 'prodCategory', 'prodDetails', 'prodUsp', 'prodCta', 'prodAudience', 'optDuration', 'optRatio', 'optHook', 'voEditor', 'ttsStylePrompt'].forEach(id => {
+        ['prodName', 'prodCategory', 'prodDetails', 'prodUsp', 'prodCta', 'prodAudience', 'optDuration', 'optRatio', 'optHook', 'customBgInput', 'voEditor', 'ttsStylePrompt'].forEach(id => {
           const el = $(id);
           if (el) {
             el.addEventListener('input', saveDraft);
@@ -4217,12 +4517,14 @@
           safeSet(localStorage, KEYS.textModel, savedTextModel);
         }
         $('textModelInput').value = savedTextModel;
+        syncTextModelSelect(savedTextModel);
         const savedTts = safeGet(localStorage, KEYS.ttsModel, 'gemini-3.8-flash-tts');
         $('ttsModelInput').value = savedTts;
         syncVoTtsModelUi(savedTts);
 
         renderHooks();
         restoreDraft();
+        syncLangUi();
         renderVoiceOptions();
         renderModels();
         renderStyleCategories();
