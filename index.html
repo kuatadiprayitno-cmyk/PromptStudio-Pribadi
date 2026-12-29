@@ -690,7 +690,7 @@
             <input id="ttsStylePrompt" type="text" value="Bicara santai, akrab, natural seperti bercerita ke teman, intonasi dinamis dan tidak kaku." class="input-surface w-full rounded-xl px-3.5 py-2.5 text-xs" />
             <label class="mt-2 inline-flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer select-none">
               <input id="ttsVerbatimCheck" type="checkbox" checked class="accent-amber-500 rounded" />
-              <span><strong>Mode Ketat:</strong> Hanya bacakan naskah ini (jangan baca arahan)</span>
+              <span><strong>Mode Ketat:</strong> Hanya bacakan naskah murni (arahan gaya tidak ikut dikirim)</span>
             </label>
           </div>
 
@@ -3892,12 +3892,14 @@
             : { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } };
 
           const strict = $('ttsVerbatimCheck')?.checked;
-          const strictPrefix = strict
-            ? 'PENTING: Bacakan HANYA teks naskah di bawah ini persis kata demi kata (verbatim). Jangan membacakan instruksi gaya bicara dan jangan menambahkan kalimat pembuka/penutup.\n'
-            : '';
-          const promptText = isDual
-            ? `${strictPrefix}${style ? '[Gaya bicara - jangan dibaca]: ' + style + '\n\n' : ''}Dialog (A dan B):\n${script}`
-            : (style ? `${strictPrefix}[Gaya bicara - jangan dibaca]: ${style}\n\nNaskah:\n${script}` : script);
+          // Mode Ketat / Tes singkat: kirim HANYA naskah murni tanpa arahan gaya bicara
+          // agar Gemini TTS tidak pernah membacakan instruksi atau label.
+          let promptText = script;
+          if (!strict && !overrideScript && style) {
+            promptText = isDual
+              ? `${style}\n\n${script}`
+              : `${style}: ${script}`;
+          }
 
           const data = await callGemini(getTtsModel(), {
             contents: [{ parts: [{ text: promptText }] }],
